@@ -184,7 +184,7 @@ function renderHeader() {
   if (err && !state.syncing) {
     banner.hidden = false;
     banner.innerHTML = err.auth
-      ? `Couldn't reach your Brightspace account. <a href="${BASE}/d2l/home" target="_blank">Sign in to Brightspace</a>, then press Sync now.`
+      ? `Couldn't sign in to Brightspace. <a href="${BASE}/d2l/home" target="_blank">Sign in</a> with <b>Keep me signed in</b> ticked, then press Sync now. After that, syncs sign you back in by themselves.`
       : `Last sync failed: ${esc(err.message)}`;
   } else {
     banner.hidden = true;

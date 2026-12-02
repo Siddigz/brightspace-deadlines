@@ -53,8 +53,11 @@ You need Google Chrome (or another Chromium browser) and a Carleton Brightspace 
 
 4. **Pin it.** Click the puzzle-piece icon in Chrome's toolbar and pin **Brightspace Deadlines**.
 
-5. **Sign in to Brightspace** in a normal tab (https://brightspace.carleton.ca), if you aren't
-   already.
+5. **Sign in to Brightspace** in a normal tab (https://brightspace.carleton.ca), and tick
+   **Keep me signed in** on Carleton's sign-in page. When your Brightspace session expires, the
+   next sync signs you back in by itself in a background tab (it presses the MyCarletonOne
+   button; your password is never typed or stored). You only sign in again by hand when
+   Carleton's sign-in page itself forgets you.
 
 6. **Open the dashboard** by clicking the extension's icon, then press **Sync now**. Your
    courses, deadlines, grades and announcements appear within a few seconds.
@@ -212,7 +215,7 @@ field. Your deadlines and grades only ever go to your private repo.
 
 | What you see | What to do |
 | --- | --- |
-| "Couldn't reach your Brightspace account" | Sign in to Brightspace in a normal tab, then press **Sync now**. |
+| "Couldn't sign in to Brightspace" | Sign in to Brightspace in a normal tab with **Keep me signed in** ticked, then press **Sync now**. |
 | A course is missing | Pin it on your Brightspace homepage, then sync. |
 | A course is in the wrong place or has no colour | Add it to `COURSE_ORDER` and `COURSE_COLORS` in `src/courses.js`, then reload the extension. |
 | "No grading scheme for this course yet" | Add the course to `OUTLINES` in `src/courses.js`. |

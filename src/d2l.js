@@ -52,16 +52,75 @@ async function tabGet(tabId, path) {
   return result;
 }
 
-export async function connect() {
+// `signIn` is false on the retry after signing in again, so a failed sign-in can't loop.
+export async function connect(signIn = true) {
   const who = await directGet(`${LP}/users/whoami`);
   if (who.status === 200) return new Client(directGet, who.body);
 
-  const tabId = await brightspaceTab();
-  const viaTab = (path) => tabGet(tabId, path);
-  const who2 = await viaTab(`${LP}/users/whoami`);
-  if (who2.status === 200) return new Client(viaTab, who2.body);
+  try {
+    const tabId = await brightspaceTab();
+    const viaTab = (path) => tabGet(tabId, path);
+    const who2 = await viaTab(`${LP}/users/whoami`);
+    if (who2.status === 200) return new Client(viaTab, who2.body);
+  } catch {
+    // The tab was somewhere we can't run scripts (e.g. Carleton's sign-in page).
+  }
+  if (signIn && (await signInAgain())) return connect(false);
   throw new AuthError('Not signed in to Brightspace');
 }
+
+const STEP_MS = 500;
+const GIVE_UP_MS = 30000;
+// Carleton's sign-in page sitting still this long is asking for a password.
+const WAITING_FOR_PASSWORD_MS = 6000;
+
+// The Brightspace session has expired: sign in again in a background tab by pressing the
+// MyCarletonOne button. Carleton's sign-in page lets you straight through if you ticked
+// "Keep me signed in" last time. If it asks for your password instead, give up (the dashboard
+// then asks you to sign in). Your password is never typed or stored.
+// Returns true once the tab lands on the Brightspace homepage, signed in.
+export async function signInAgain({ tabs = chrome.tabs, scripting = chrome.scripting, wait = sleep } = {}) {
+  const tab = await tabs.create({ url: `${BASE}/d2l/login?target=%2Fd2l%2Fhome`, active: false });
+  try {
+    let pressed = false;
+    let still = 0;
+    for (let t = 0; t < GIVE_UP_MS; t += STEP_MS) {
+      await wait(STEP_MS);
+      const now = await tabs.get(tab.id);
+      if (now.status !== 'complete') {
+        still = 0;
+        continue;
+      }
+      const url = new URL(now.url || 'about:blank');
+      const onBrightspace = url.origin === BASE;
+      if (onBrightspace && /^\/d2l\/home\b/i.test(url.pathname)) return true;
+      if (onBrightspace && !pressed) {
+        pressed = await pressSignInButton(scripting, tab.id);
+        if (pressed) continue;
+      }
+      still += STEP_MS;
+      if (still >= WAITING_FOR_PASSWORD_MS) return false;
+    }
+    return false;
+  } finally {
+    await tabs.remove(tab.id).catch(() => {});
+  }
+}
+
+async function pressSignInButton(scripting, tabId) {
+  const [{ result }] = await scripting.executeScript({
+    target: { tabId },
+    func: () => {
+      const button = document.querySelector('.d2l-button-sso-1')
+        || [...document.querySelectorAll('button')].find((b) => /MyCarletonOne|MC1/i.test(b.textContent));
+      button?.click();
+      return !!button;
+    },
+  });
+  return result;
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class Client {
   constructor(transport, me) {
