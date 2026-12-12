@@ -25,9 +25,14 @@ const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 //   limits:          [{ match, max }]: at most `max` items matching `match` may be handed in (e.g. 7
 //                    mini-assignments a term). Once that many have a mark the rest are gone, and their
 //                    category drops that many fewer (Brightspace's "drop lowest" counts every slot).
+//   missed:          item name patterns for work you didn't hand in: unmarked ones count as 0 now,
+//                    instead of waiting for Brightspace to post the 0
 export function applyOutline(sheet, outline) {
   if (!outline) return sheet;
   let items = sheet.items.filter((it) => !(outline.ignore || []).some((p) => matches(p, it.name)));
+  items = items.map((it) => (it.points == null && (outline.missed || []).some((p) => matches(p, it.name))
+    ? { ...it, points: 0, outOf: it.max, missed: true }
+    : it));
   let categories = sheet.categories.map((c) => {
     const w = outline.categoryWeights?.[c.name];
     return w == null ? c : { ...c, weight: w, fromOutline: true };

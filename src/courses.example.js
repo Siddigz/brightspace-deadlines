@@ -194,6 +194,10 @@ export const OUTLINES = {
       { match: '^Lesson ([1-9]|1[0-2]):\\s*Mini-assignment', max: 7 },
       { match: '^Lesson (1[3-9]|2[0-4]):\\s*Mini-assignment', max: 7 },
     ],
+    // Brightspace has no Fall Exam item until it's marked; the outline makes it 25%.
+    extra: [{ name: 'Fall Exam', weight: 25, unless: '^Fall Exam' }],
+    // Work you know you didn't hand in counts as 0 now, before Brightspace posts the mark.
+    // missed: ['^Lesson 3: Participation Report'],
     rules: [
       'Full year. Quizzes 10%, mini-assignments 30%, participation 10%, Fall exam 25%, Winter exam 25%.',
       'Mini-assignments: submit at most 7 per term, best 6 count. No late submissions, ever.',

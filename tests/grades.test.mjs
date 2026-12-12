@@ -304,9 +304,10 @@ test('CLCV 2105: once 7 mini-assignments a term are marked, the rest leave and b
     categories: [{ id: 'ma1', name: 'Term 1: Mini-Assignments', weight: 15, drop: 6 }],
     items: Array.from({ length: 12 }, (_, i) => ma(i + 1, m[i + 1] ?? null)),
   }, OUTLINES['CLCV 2105']);
+  const minis = (s) => s.items.filter((it) => /Mini-assignment/.test(it.name));
 
   const capped = sheet(marks);
-  assert.equal(capped.items.length, 7);
+  assert.equal(minis(capped).length, 7);
   assert.equal(capped.categories[0].drop, 1);
   const r = computeCourse(capped);
   const c = r.components[0];
@@ -317,6 +318,24 @@ test('CLCV 2105: once 7 mini-assignments a term are marked, the rest leave and b
 
   // Six marked: nothing changes yet.
   const { 9: _, ...six } = marks;
-  assert.equal(sheet(six).items.length, 12);
+  assert.equal(minis(sheet(six)).length, 12);
   assert.equal(sheet(six).categories[0].drop, 6);
+});
+
+test('missed items count as 0 before Brightspace posts a mark', () => {
+  const sheet = {
+    system: 'Weighted',
+    categories: [{ id: 'p', name: 'Participation', weight: 10, drop: 0 }],
+    items: [
+      { id: 'p1', name: 'Report 1', categoryId: 'p', max: 10, weight: 1, points: 10, outOf: 10 },
+      { id: 'p2', name: 'Report 2', categoryId: 'p', max: 10, weight: 1, points: null, outOf: null },
+      { id: 'p3', name: 'Report 3', categoryId: 'p', max: 10, weight: 1, points: null, outOf: null },
+    ],
+  };
+  const out = applyOutline(sheet, { missed: ['^Report 2$'] });
+  assert.equal(out.items[1].points, 0);
+  assert.equal(out.items[2].points, null);
+  const r = computeCourse(out);
+  close(r.current, 50);
+  close(r.gradedW, 10 * 2 / 3);
 });
