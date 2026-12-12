@@ -1,10 +1,19 @@
-import { COURSE_COLORS, CODE_LABELS, BASE, OUTLINES } from './config.js';
+import { COURSE_COLORS, CODE_LABELS, BASE, OUTLINES, UNIVERSITY_DATES } from './config.js';
 import { load, savePrefs, isDone, allDeadlines, siteProblems } from './store.js';
 import { openNow } from './prefs.js';
 import { applyOutline, computeCourse, termSheet, letter } from './grades.js';
 
 const DAY = 86400000;
 const TARGETS = [90, 85, 80, 77, 73, 70];
+
+// How far ahead the deadlines list reaches: the end of the school year's last exam period
+// (UNIVERSITY_DATES), so next term is already visible. Once those dates are past, 75 days.
+function horizon(now) {
+  const ends = (UNIVERSITY_DATES || []).filter((x) => /exam period/i.test(x.title))
+    .map((x) => Date.parse(`${x.end || x.date}T23:59:59`));
+  const last = Math.max(0, ...ends);
+  return last > now ? last : now + 75 * DAY;
+}
 
 const state = {
   snapshot: null,
@@ -224,6 +233,7 @@ function renderDeadlines() {
   const overdue = [];
   const late = []; // past due but still accepted with a penalty (LATE_POLICIES)
   const byDay = new Map();
+  const until = horizon(now);
   for (const d of items) {
     const over = isSlot(d) && d.end ? Date.parse(d.end) : d.t;
     const isPast = over < now && !(d.allDay && over >= today);
@@ -241,7 +251,7 @@ function renderDeadlines() {
       if (!isSlot(d) && !d.done && d.t > now - 14 * DAY) overdue.push(d);
       continue;
     }
-    if (!state.showAll && d.t > now + 75 * DAY) continue;
+    if (!state.showAll && d.t > until) continue;
     const key = dayKey(new Date(d.t));
     if (!byDay.has(key)) byDay.set(key, []);
     byDay.get(key).push(d);

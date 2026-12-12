@@ -3,4 +3,4 @@
 
 const c = globalThis.tracker.data.config;
 
-export const { COURSE_COLORS, CODE_LABELS, BASE, OUTLINES, LETTERS } = c;
+export const { COURSE_COLORS, CODE_LABELS, BASE, OUTLINES, LETTERS, UNIVERSITY_DATES } = c;

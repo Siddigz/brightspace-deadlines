@@ -6,7 +6,7 @@
 
 import { load, allDeadlines } from './store.js';
 import { checkRepo, writeJSON, syncPrefs } from './repo.js';
-import { COURSE_COLORS, CODE_LABELS, BASE, OUTLINES, LETTERS } from './config.js';
+import { COURSE_COLORS, CODE_LABELS, BASE, OUTLINES, LETTERS, UNIVERSITY_DATES } from './config.js';
 
 // Phone page files: path on the phone -> file in this extension.
 const APP_FILES = {
@@ -38,7 +38,7 @@ async function dataFile() {
     snapshot,
     syncError,
     deadlines: allDeadlines(snapshot, { custom: [] }),
-    config: { COURSE_COLORS, CODE_LABELS, BASE, OUTLINES, LETTERS },
+    config: { COURSE_COLORS, CODE_LABELS, BASE, OUTLINES, LETTERS, UNIVERSITY_DATES },
   };
 }
 

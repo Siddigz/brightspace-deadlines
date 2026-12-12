@@ -90,7 +90,7 @@ unfinished items due in the next 48 hours.
    everywhere, and click it again to bring it back.
 5. **Use the toolbar** to change what's listed:
    - **Show finished:** include ticked items.
-   - **Show everything:** include the far past and far future, not just the coming weeks.
+   - **Show everything:** include the far past and anything after this school year's last exam period.
    - **Only bonus-mark items:** just the work worth bonus marks (tagged **bonus**).
 6. **Add your own deadline:** open **Add a deadline** at the bottom, pick the course, type what
    it is, and set the date (and time, if it has one). Hide it with **×** to remove it.
