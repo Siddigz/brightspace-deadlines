@@ -351,14 +351,17 @@ function renderDeadlines() {
   return `<div class="with-side"><div class="main-col">${html}</div>${side}</div>`;
 }
 
+// Every grade that's out of reach, then the top 3 you can still get.
 function neededChips(r) {
   if (r.current == null && r.totalW === 0) return '';
+  let reachable = 0;
   return `<div class="needed">${TARGETS.map((t) => {
     const n = r.needed(t);
     if (n == null) return '';
     const l = letter(t);
-    if (n <= 0) return `<span>${l}: locked in</span>`;
     if (n > 100) return `<span class="no">${l}: out of reach</span>`;
+    if (++reachable > 3) return '';
+    if (n <= 0) return `<span>${l}: locked in</span>`;
     return `<span>${l}: need <b class="num">${fmt1(n)}%</b> avg on the rest</span>`;
   }).join('')}</div>`;
 }
