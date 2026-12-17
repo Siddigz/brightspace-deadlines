@@ -230,6 +230,8 @@ export const OUTLINES = {
     ],
   },
   'COMP 2406': {
+    // Brightspace has no final exam item until it's marked; the outline makes it 20% (out of 80 marks).
+    extra: [{ name: 'Final exam', weight: 20, max: 80, unless: '^final' }],
     rules: [
       'Tutorials 20%, assignments 20%, tests 40% (best 4 of 5), final exam 20%.',
       'You must get at least 50% on the final exam to pass.',
