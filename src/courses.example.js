@@ -24,6 +24,7 @@ export const COURSE_COLORS = {
 // `highlightUntil` highlights every deadline due before this one, until it has passed.
 // `locked` means it can't be ticked off or hidden; it stays until its date has passed. Interviews
 // are always locked.
+// `done: true` marks it finished, the same as ticking it.
 // `links` ([[name, url]]) adds small links after the title, e.g. a call and a shared doc.
 export const PERSONAL_DEADLINES = [
   { title: 'Co-op interview (Teams)', date: '2026-10-19T13:00', end: '2026-10-19T13:45', kind: 'interview', highlightUntil: true,

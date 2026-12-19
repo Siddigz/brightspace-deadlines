@@ -62,7 +62,7 @@ const personalDeadlines = PERSONAL_DEADLINES.map((x) => ({
   end: x.end ? localDate(x.end) : null,
   slot: !!x.end || !!x.allDay,
   allDay: !!x.allDay,
-  autoDone: false,
+  autoDone: !!x.done,
   url: x.url,
   links: x.links,
   checklist: x.checklist,
